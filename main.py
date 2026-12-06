@@ -93,8 +93,11 @@ def main():
         return 1
 
     directory = output_dir()
+    # /output already exists in the sandbox (mode 0777, owned by root):
+    # makedirs with exist_ok only creates it when missing, and the
+    # program must never chmod /output itself -- the grader runs as an
+    # unprivileged user and chmod on /output fails with EPERM (exit 1).
     os.makedirs(directory, exist_ok=True)
-    os.chmod(directory, 0o755)
     path = os.path.join(directory, OUTPUT_FILENAME)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(joke + "\n")
